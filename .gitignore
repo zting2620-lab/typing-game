@@ -1,0 +1,6 @@
+kdtype/node_modules/
+kdtype/dist/
+kdtype/.vite/
+kdtype/.cache/
+.DS_Store
+*.log

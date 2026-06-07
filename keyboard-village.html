@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>风车村 · 认识键盘</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #fff;
+      color: rgba(0, 0, 0, 0.85);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                   'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+                   Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* ============== Screens ============== */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      transition: opacity 0.25s ease;
+    }
+    .screen.hidden { display: none; }
+
+    /* ============== Menu ============== */
+    #menu-screen {
+      gap: 16px;
+    }
+    .menu-title {
+      font-family: 'Itim', cursive;
+      font-size: 56px;
+      margin: 0;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+    .menu-subtitle {
+      color: rgba(0, 0, 0, 0.45);
+      font-size: 15px;
+      margin: 0 0 12px 0;
+      letter-spacing: 0.05em;
+    }
+    .menu-stats {
+      display: flex;
+      gap: 16px;
+      color: rgba(0, 0, 0, 0.55);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .menu-stats span { padding: 6px 14px; background: rgb(245, 245, 247); border-radius: 999px; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      background: rgb(38, 145, 252);
+      color: #fff;
+      border: 1px solid rgb(38, 145, 252);
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 500;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background: rgb(28, 130, 230); transform: translateY(-1px); }
+    .btn-primary:disabled { background: rgb(180, 200, 220); border-color: rgb(180, 200, 220); cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #fff;
+      color: rgba(0, 0, 0, 0.7);
+      border: 1px solid rgb(222, 222, 222);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { background: rgb(245, 245, 247); border-color: rgb(38, 145, 252); }
+
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+
+    /* ============== Level intro ============== */
+    #intro-screen {
+      gap: 18px;
+      text-align: center;
+    }
+    .intro-emoji { font-size: 80px; line-height: 1; margin: 0; }
+    .intro-title { font-family: 'Itim', cursive; font-size: 40px; margin: 0; font-weight: 400; }
+    .intro-desc { color: rgba(0, 0, 0, 0.55); font-size: 16px; max-width: 480px; margin: 0; line-height: 1.5; }
+    .intro-keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      max-width: 480px;
+    }
+    .intro-key {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Itim', cursive; font-size: 22px;
+      background: rgb(245, 245, 247);
+      border: 1px solid rgb(222, 222, 222);
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    /* ============== Game screen ============== */
+    #game-screen {
+      justify-content: flex-start;
+      padding: 0;
+    }
+    .topbar {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px 12px;
+    }
+    .icon-btn {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: rgba(0, 0, 0, 0.55);
+      transition: background 0.15s ease;
+    }
+    .icon-btn:hover { background: rgba(0, 0, 0, 0.05); }
+    .icon-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    .level-label {
+      font-size: 14px;
+      color: rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+
+    .progress {
+      flex: 1;
+      height: 8px;
+      background: rgb(245, 245, 247);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar {
+      height: 100%;
+      background: rgb(38, 145, 252);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+    .progress-text {
+      font-size: 13px;
+      color: rgba(0, 0, 0, 0.55);
+      min-width: 56px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+    }
+    .finger-hint {
+      font-size: 22px;
+      color: rgba(0, 0, 0, 0.45);
+      height: 28px;
+      transition: opacity 0.2s ease;
+    }
+    .finger-hint.hidden { opacity: 0; }
+    .big-key {
+      font-family: 'Itim', cursive;
+      font-size: 160px;
+      line-height: 1;
+      color: rgb(38, 145, 252);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      transition: color 0.2s ease, transform 0.2s cubic-bezier(0.215, 0.61, 0.355, 1);
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .big-key.celebrate { color: rgb(38, 145, 252); animation: pulse 0.5s ease; }
+    .big-key.fading { opacity: 0.35; transition: opacity 0.6s ease; }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    /* Per-key countdown bar (shown under the big letter) */
+    .key-timer {
+      width: 220px; height: 6px;
+      background: rgb(245, 245, 247);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      opacity: 0.35;  /* dimmed when no timeout (L1) */
+      transition: opacity 0.2s ease;
+    }
+    .key-timer-bar {
+      height: 100%;
+      background: rgb(76, 175, 80);  /* green default */
+      width: 100%;
+      /* width is driven by rAF, no CSS transition (would lag) */
+    }
+
+    /* Per-level big-key font size — set by JS via data-key-size on .game */
+    .game[data-key-size='200'] .big-key { font-size: 200px; }
+    .game[data-key-size='180'] .big-key { font-size: 180px; }
+    .game[data-key-size='150'] .big-key { font-size: 150px; }
+    .game[data-key-size='130'] .big-key { font-size: 130px; }
+    .game[data-key-size='110'] .big-key { font-size: 110px; }
+    .sub-hint {
+      color: rgba(0, 0, 0, 0.45);
+      font-size: 16px;
+      margin-top: -4px;
+    }
+
+    /* ============== On-screen keyboard ============== */
+    .kb-wrap {
+      width: 100%;
+      max-width: 720px;
+      padding: 16px 20px 24px;
+    }
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    .kb-row {
+      display: flex;
+      gap: 6px;
+    }
+    .kb-key {
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Itim', cursive;
+      font-size: 22px;
+      background: rgb(245, 245, 247);
+      border: 1px solid rgb(222, 222, 222);
+      border-radius: 8px;
+      color: rgba(0, 0, 0, 0.85);
+      user-select: none;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .kb-key.disabled {
+      background: #fafafa;
+      color: rgba(0, 0, 0, 0.18);
+      border-color: rgb(235, 235, 235);
+    }
+    .kb-key.target {
+      background: rgb(38, 145, 252);
+      color: #fff;
+      border-color: rgb(38, 145, 252);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(38, 145, 252, 0.25);
+    }
+    .kb-key.flash-correct {
+      background: rgb(76, 175, 80);
+      border-color: rgb(76, 175, 80);
+      color: #fff;
+    }
+    .kb-key.flash-wrong {
+      background: rgb(229, 57, 53);
+      border-color: rgb(229, 57, 53);
+      color: #fff;
+      animation: shake 0.2s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* ============== Done / all-done screens ============== */
+    #done-screen, #all-done-screen {
+      gap: 16px;
+      text-align: center;
+    }
+    .done-emoji { font-size: 80px; line-height: 1; margin: 0; }
+    .done-title { font-family: 'Itim', cursive; font-size: 44px; margin: 0; font-weight: 400; }
+    .done-desc { color: rgba(0, 0, 0, 0.55); font-size: 16px; max-width: 480px; margin: 0; line-height: 1.5; }
+    .done-stats { display: flex; gap: 16px; justify-content: center; margin: 8px 0; }
+    .done-stat { text-align: center; }
+    .done-stat .num { font-family: 'Itim', cursive; font-size: 32px; color: rgb(38, 145, 252); }
+    .done-stat .lbl { font-size: 12px; color: rgba(0, 0, 0, 0.5); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* ============== Confetti canvas ============== */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ============== Settings popover ============== */
+    .settings-pop {
+      position: absolute;
+      top: 56px;
+      right: 16px;
+      min-width: 200px;
+      background: #fff;
+      border: 1px solid rgb(222, 222, 222);
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      padding: 8px;
+      z-index: 50;
+    }
+    .settings-pop.hidden { display: none; }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .settings-row:hover { background: rgb(245, 245, 247); }
+    .settings-row input { margin: 0; }
+
+    /* ============== Responsive ============== */
+    @media (max-width: 480px) {
+      .menu-title { font-size: 40px; }
+      .big-key { font-size: 120px; }
+      .game[data-key-size='200'] .big-key { font-size: 140px; }
+      .game[data-key-size='180'] .big-key { font-size: 130px; }
+      .game[data-key-size='150'] .big-key { font-size: 120px; }
+      .game[data-key-size='130'] .big-key { font-size: 110px; }
+      .game[data-key-size='110'] .big-key { font-size: 100px; }
+      .kb-key { width: 32px; height: 44px; font-size: 16px; border-radius: 6px; }
+      .kb-wrap { padding: 8px 8px 16px; }
+      .intro-emoji { font-size: 60px; }
+      .intro-title { font-size: 32px; }
+      .topbar { padding: 12px 12px 8px; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Confetti overlay -->
+  <canvas id="confetti"></canvas>
+
+  <!-- Menu -->
+  <section id="menu-screen" class="screen">
+    <div class="menu-emoji" style="font-size: 96px; line-height: 1;">🌀</div>
+    <h1 class="menu-title">风车村</h1>
+    <p class="menu-subtitle">Kid Keyboard · 认识字母键位</p>
+    <div class="menu-stats" id="menu-stats">
+      <span>已学：<strong id="stat-unlocked">关卡 1</strong></span>
+      <span>累计按键：<strong id="stat-total">0</strong></span>
+    </div>
+    <button class="btn-primary" id="btn-start">▶ 开始</button>
+    <div class="btn-row">
+      <button class="btn-secondary" id="btn-reset">重置进度</button>
+      <a class="btn-secondary" href="./index.html">← 返回菜单</a>
+    </div>
+    <p style="color: rgba(0,0,0,0.35); font-size: 12px; margin-top: 24px; max-width: 360px; text-align: center;">
+      用标准 QWERTY 键盘玩游戏。第一次按 F 键时，电脑会响一下。
+    </p>
+  </section>
+
+  <!-- Level intro -->
+  <section id="intro-screen" class="screen hidden">
+    <div class="intro-emoji" id="intro-emoji">🌀</div>
+    <h2 class="intro-title" id="intro-title">家键排</h2>
+    <p class="intro-desc" id="intro-desc">认识 8 个最常用的家键排按键。把双手放在 ASDF 和 JKL; 上，开始吧！</p>
+    <div class="intro-keys" id="intro-keys"></div>
+    <button class="btn-primary" id="btn-begin">准备好了</button>
+    <button class="btn-secondary" id="btn-back-menu">← 返回菜单</button>
+  </section>
+
+  <!-- Game -->
+  <section id="game-screen" class="screen game hidden">
+    <div class="topbar">
+      <button class="icon-btn" id="btn-back" title="返回菜单" aria-label="返回菜单">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <span class="level-label" id="level-label">关卡 1 / 5</span>
+      <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+      <span class="progress-text" id="progress-text">0 / 16</span>
+      <button class="icon-btn" id="btn-settings" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </button>
+    </div>
+    <div id="settings-pop" class="settings-pop hidden">
+      <label class="settings-row">
+        <span>显示指头提示</span>
+        <input type="checkbox" id="toggle-finger" checked>
+      </label>
+      <label class="settings-row">
+        <span>键盘音效</span>
+        <input type="checkbox" id="toggle-sound" checked>
+      </label>
+    </div>
+    <div class="stage">
+      <div class="finger-hint" id="finger-hint">左手食指</div>
+      <div class="big-key" id="big-key">F</div>
+      <div class="key-timer" id="key-timer"><div class="key-timer-bar" id="key-timer-bar"></div></div>
+      <div class="sub-hint" id="sub-hint">按 <strong id="sub-key">F</strong> 键</div>
+    </div>
+    <div class="kb-wrap">
+      <div class="keyboard" id="keyboard"></div>
+    </div>
+  </section>
+
+  <!-- Level done -->
+  <section id="done-screen" class="screen hidden">
+    <div class="done-emoji">🎉</div>
+    <h2 class="done-title" id="done-title">过关！</h2>
+    <p class="done-desc" id="done-desc">家键排完成得很棒！</p>
+    <div class="done-stats">
+      <div class="done-stat">
+        <div class="num" id="done-stat-presses">16</div>
+        <div class="lbl">本关按键</div>
+      </div>
+      <div class="done-stat">
+        <div class="num" id="done-stat-accuracy">100%</div>
+        <div class="lbl">本关准确率</div>
+      </div>
+    </div>
+    <button class="btn-primary" id="btn-next-level">下一关 ▶</button>
+    <div class="btn-row">
+      <button class="btn-secondary" id="btn-done-back-menu">← 返回菜单</button>
+    </div>
+  </section>
+
+  <!-- All done -->
+  <section id="all-done-screen" class="screen hidden">
+    <div class="done-emoji">🏆</div>
+    <h2 class="done-title">你已经是打字小能手了！</h2>
+    <p class="done-desc">5 关全部通过！26 个字母键位你都认识啦。<br>下一步，去挑战「颠倒山」打单词吧！</p>
+    <div class="done-stats">
+      <div class="done-stat">
+        <div class="num" id="all-done-total">0</div>
+        <div class="lbl">累计按键</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <a class="btn-primary" href="./word-forest.html" target="_blank">去颠倒山 ▶</a>
+      <a class="btn-secondary" href="./index.html">← 返回菜单</a>
+    </div>
+  </section>
+
+  <script>
+  (function() {
+    'use strict';
+
+    // ============== Levels ==============
+    // Difficulty progression varies FIVE axes per level:
+    //   - keySize:         big-key font size in px (200 → 110)
+    //   - keyboardMode:    'limited' = only enabled keys shown; 'full' = full QWERTY
+    //   - showFingerHints: true = on-screen finger hint; false = user must remember
+    //   - keyTimeout:      ms before current target auto-changes (null = no limit)
+    //   - hideDelay:       ms before the big letter starts fading (forces memorization)
+    const LEVELS = [
+      {
+        id: 1,
+        name: '家键排',
+        emoji: '🏠',
+        keys: ['f','j','d','k','s','l','a',';'],
+        keySize: 200,
+        keyboardMode: 'limited',
+        showFingerHints: true,
+        goal: 12,
+        keyTimeout: null,
+        hideDelay: null,
+        description: '8 个最常用的家键排。把双手放在 ASDF 和 JKL; 上。慢慢认。',
+      },
+      {
+        id: 2,
+        name: '加入 G H',
+        emoji: '⛰️',
+        keys: ['f','j','d','k','s','l','a',';','g','h'],
+        keySize: 180,
+        keyboardMode: 'limited',
+        showFingerHints: true,
+        goal: 16,
+        keyTimeout: 6000,
+        hideDelay: null,
+        description: '多 G H 两个键。食指往内弯一格。**每个目标 6 秒**，看准了再按。',
+      },
+      {
+        id: 3,
+        name: '顶上排',
+        emoji: '⬆️',
+        description: '上排 Q W E R T Y U I O P。手指向上伸一格。**每个目标 4 秒**，别停下来想。',
+        keys: ['f','j','d','k','s','l','a',';','g','h','q','w','e','r','t','y','u','i','o','p'],
+        keySize: 150,
+        keyboardMode: 'limited',
+        showFingerHints: true,
+        goal: 24,
+        keyTimeout: 4000,
+        hideDelay: null,
+      },
+      {
+        id: 4,
+        name: '底下排',
+        emoji: '⬇️',
+        description: '下排 Z X C V B N M , . /。**大字 1.5 秒后变淡**——靠记忆找键。',
+        keys: ['f','j','d','k','s','l','a',';','g','h','q','w','e','r','t','y','u','i','o','p','z','x','c','v','b','n','m',',','.','/'],
+        keySize: 130,
+        keyboardMode: 'full',
+        showFingerHints: false,
+        goal: 32,
+        keyTimeout: 3000,
+        hideDelay: 1500,
+      },
+      {
+        id: 5,
+        name: '全字母',
+        emoji: '🎉',
+        description: '26 个字母。**大字 1 秒后变淡，2 秒倒计时**。又快又要记。',
+        keys: ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'],
+        keySize: 110,
+        keyboardMode: 'full',
+        showFingerHints: false,
+        goal: 40,
+        keyTimeout: 2000,
+        hideDelay: 1000,
+      },
+    ];
+
+    const KEYBOARD_ROWS = [
+      ['q','w','e','r','t','y','u','i','o','p'],
+      ['a','s','d','f','g','h','j','k','l',';'],
+      ['z','x','c','v','b','n','m',',','.','/'],
+    ];
+
+    // Standard touch-typing finger mapping (left/right, finger)
+    const FINGER_HINTS = {
+      '1': '左手小指', 'q': '左手小指', 'a': '左手小指', 'z': '左手小指',
+      '2': '左手无名指', 'w': '左手无名指', 's': '左手无名指', 'x': '左手无名指',
+      '3': '左手中指', 'e': '左手中指', 'd': '左手中指', 'c': '左手中指',
+      '4': '左手食指', '5': '左手食指', 'r': '左手食指', 't': '左手食指',
+      'f': '左手食指', 'g': '左手食指', 'v': '左手食指', 'b': '左手食指',
+      '6': '右手食指', '7': '右手食指', 'y': '右手食指', 'u': '右手食指',
+      'h': '右手食指', 'j': '右手食指', 'n': '右手食指', 'm': '右手食指',
+      '8': '右手中指', 'i': '右手中指', 'k': '右手中指', ',': '右手中指',
+      '9': '右手无名指', 'o': '右手无名指', 'l': '右手无名指', '.': '右手无名指',
+      '0': '右手小指', 'p': '右手小指', ';': '右手小指', '/': '右手小指',
+    };
+
+    // ============== State ==============
+    const STORAGE_KEY = 'keyboard-village-progress-v1';
+    const defaultProgress = { unlockedLevel: 1, totalPressed: 0, lastReset: 0 };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultProgress };
+        const parsed = JSON.parse(raw);
+        return { ...defaultProgress, ...parsed };
+      } catch (e) {
+        return { ...defaultProgress };
+      }
+    }
+    function saveProgress(p) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (e) {}
+    }
+
+    const progress = loadProgress();
+
+    const state = {
+      screen: 'menu',           // menu | intro | game | done | all-done
+      levelIndex: 0,            // 0..4
+      levelProgress: 0,
+      levelCorrect: 0,
+      levelTotal: 0,
+      currentKey: null,
+      fingerHint: '',
+      showFingerHints: true,
+      soundOn: true,
+      keyFlash: null,           // {key, type, ts}
+      milestonesCelebrated: new Set(),
+      // Per-key timer / hide state
+      keyTimerStart: 0,         // performance.now() of current target's appearance
+      keyTimeoutMs: 0,         // current level's keyTimeout (0 = no limit)
+      hideDelayMs: 0,          // current level's hideDelay (0 = never)
+      timerRaf: 0,             // rAF handle for countdown bar
+      timeoutHandle: 0,        // setTimeout handle for key expiry
+      hideHandle: 0,           // setTimeout handle for letter fade
+    };
+
+    // ============== Audio (Web Audio API for click feedback) ==============
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        catch (e) { audioCtx = null; }
+      }
+      return audioCtx;
+    }
+    function playClick(freq = 660, duration = 0.06) {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+    function playSuccess() { playClick(880, 0.08); setTimeout(() => playClick(1320, 0.12), 60); }
+    function playWrong()   { playClick(180, 0.1); }
+
+    // ============== Confetti ==============
+    function startConfetti(durationMs = 2500) {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      const colors = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#b388ff', '#ff80ab'];
+      const particles = [];
+      for (let i = 0; i < 180; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 200,
+          vx: (Math.random() - 0.5) * 6,
+          vy: Math.random() * 3 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: Math.random() * 8 + 4,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.2,
+        });
+      }
+      const start = performance.now();
+      let raf = null;
+      function frame(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.18; // gravity
+          p.rot += p.rotSpeed;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+        if (elapsed < durationMs) {
+          raf = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(frame);
+    }
+
+    // ============== Keyboard rendering ==============
+    // mode = 'limited' → only render keys in activeKeys (cleaner, less overwhelming)
+    // mode = 'full'    → render full QWERTY, non-active keys grayed out
+    function renderKeyboard(activeKeys, mode) {
+      const container = document.getElementById('keyboard');
+      container.innerHTML = '';
+      const useFull = mode === 'full';
+      KEYBOARD_ROWS.forEach((row) => {
+        // In 'limited' mode, skip rows that have no active keys
+        if (!useFull && !row.some((k) => activeKeys.includes(k))) return;
+        const rowEl = document.createElement('div');
+        rowEl.className = 'kb-row';
+        row.forEach((k) => {
+          const isActive = activeKeys.includes(k);
+          if (!useFull && !isActive) return; // skip in limited mode
+          const kEl = document.createElement('div');
+          kEl.className = 'kb-key' + (isActive ? '' : ' disabled');
+          kEl.dataset.key = k;
+          kEl.textContent = k === ';' ? ';' : k === ',' ? ',' : k === '.' ? '.' : k === '/' ? '/' : k.toUpperCase();
+          rowEl.appendChild(kEl);
+        });
+        container.appendChild(rowEl);
+      });
+    }
+
+    // ============== Screen management ==============
+    function showScreen(name) {
+      state.screen = name;
+      ['menu-screen', 'intro-screen', 'game-screen', 'done-screen', 'all-done-screen'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(name + '-screen').classList.remove('hidden');
+    }
+
+    function pickNextKey() {
+      const level = LEVELS[state.levelIndex];
+      const pool = level.keys;
+      state.currentKey = pool[Math.floor(Math.random() * pool.length)];
+      state.fingerHint = FINGER_HINTS[state.currentKey] || '';
+      // Start the per-key timer (countdown bar + auto-expire) and fade delay
+      startKeyTimer();
+      startHideDelay();
+    }
+
+    function startLevel(idx) {
+      cancelKeyTimer();
+      cancelHideDelay();
+      state.levelIndex = idx;
+      state.levelProgress = 0;
+      state.levelCorrect = 0;
+      state.levelTotal = 0;
+      state.milestonesCelebrated = new Set();
+      pickNextKey();
+    }
+
+    // ============== Render (in-place updates for game screen) ==============
+    function renderGameHud() {
+      const level = LEVELS[state.levelIndex];
+      document.getElementById('level-label').textContent = `关卡 ${level.id} / ${LEVELS.length} · ${level.emoji} ${level.name}`;
+      const pct = Math.min(100, (state.levelProgress / level.goal) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+      document.getElementById('progress-text').textContent = `${state.levelProgress} / ${level.goal}`;
+      document.getElementById('big-key').textContent = state.currentKey.toUpperCase();
+      document.getElementById('sub-key').textContent = state.currentKey.toUpperCase();
+      const hint = document.getElementById('finger-hint');
+      if (state.showFingerHints && state.fingerHint) {
+        hint.textContent = state.fingerHint;
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+
+    function highlightTargetKey() {
+      document.querySelectorAll('.kb-key').forEach((el) => {
+        el.classList.remove('target');
+        if (el.dataset.key === state.currentKey) {
+          el.classList.add('target');
+        }
+      });
+    }
+
+    function flashKey(key, type) {
+      const el = document.querySelector(`.kb-key[data-key="${cssEscape(key)}"]`);
+      if (!el) return;
+      el.classList.remove('flash-correct', 'flash-wrong');
+      // force reflow so re-adding the class restarts the animation
+      void el.offsetWidth;
+      el.classList.add(type === 'correct' ? 'flash-correct' : 'flash-wrong');
+      setTimeout(() => el.classList.remove('flash-correct', 'flash-wrong'), 220);
+    }
+
+    function cssEscape(s) {
+      // Keys like ';' need CSS attribute selector escaping
+      return s.replace(/['"\\]/g, '\\$&');
+    }
+
+    // ============== Per-key timer (countdown bar + auto-expire) ==============
+    // L2-L5: each new target has a keyTimeout (ms). If the kid doesn't press
+    // the right key in time, the target silently changes (no penalty, no
+    // progress loss). The countdown bar shrinks from 100% → 0% and shifts
+    // color green → yellow → red. L1 has no timeout (infinite practice).
+    function startKeyTimer() {
+      cancelKeyTimer()
+      const level = LEVELS[state.levelIndex]
+      state.keyTimeoutMs = level.keyTimeout
+      const bar = document.getElementById('key-timer-bar')
+      const wrap = document.getElementById('key-timer')
+      if (!state.keyTimeoutMs) {
+        // L1 (or any level with no timeout): keep bar at 100% green, no animation
+        if (bar) { bar.style.width = '100%'; bar.style.background = 'rgb(76, 175, 80)' }
+        if (wrap) wrap.style.opacity = '0.35' // dimmed, not gone
+        return
+      }
+      if (wrap) wrap.style.opacity = '1'
+      state.keyTimerStart = performance.now()
+      // Render an initial full bar
+      if (bar) { bar.style.width = '100%'; bar.style.background = 'rgb(76, 175, 80)' }
+      // Drive the bar via rAF
+      const tick = (now) => {
+        const elapsed = now - state.keyTimerStart
+        const remaining = Math.max(0, state.keyTimeoutMs - elapsed)
+        const pct = (remaining / state.keyTimeoutMs) * 100
+        if (bar) {
+          bar.style.width = pct + '%'
+          // Color: green > 50%, yellow 25-50%, red < 25%
+          let color
+          if (pct > 50) color = 'rgb(76, 175, 80)'   // green
+          else if (pct > 25) color = 'rgb(255, 193, 7)' // yellow/amber
+          else color = 'rgb(229, 57, 53)'             // red
+          bar.style.background = color
+        }
+        if (remaining > 0) {
+          state.timerRaf = requestAnimationFrame(tick)
+        } else {
+          // Time's up: silently advance to next key (no penalty)
+          state.timerRaf = 0
+          onKeyTimeout()
+        }
+      }
+      state.timerRaf = requestAnimationFrame(tick)
+    }
+
+    function cancelKeyTimer() {
+      if (state.timerRaf) {
+        cancelAnimationFrame(state.timerRaf)
+        state.timerRaf = 0
+      }
+    }
+
+    function onKeyTimeout() {
+      // Silently pick next key (no progress change, no error flash)
+      if (state.screen !== 'game') return
+      pickNextKey()
+      renderGameHud()
+      highlightTargetKey()
+    }
+
+    // ============== Per-key hide delay (big letter fade) ==============
+    // L4-L5: after hideDelay ms, the big letter fades to opacity 0.35 so
+    // the kid has to rely on memory to find the key. On correct press or
+    // target change, the letter returns to full opacity.
+    function startHideDelay() {
+      cancelHideDelay()
+      const level = LEVELS[state.levelIndex]
+      state.hideDelayMs = level.hideDelay || 0
+      const bigKey = document.getElementById('big-key')
+      if (!bigKey) return
+      if (!state.hideDelayMs) {
+        bigKey.classList.remove('fading')
+        return
+      }
+      state.hideHandle = setTimeout(() => {
+        bigKey.classList.add('fading')
+      }, state.hideDelayMs)
+    }
+
+    function cancelHideDelay() {
+      if (state.hideHandle) {
+        clearTimeout(state.hideHandle)
+        state.hideHandle = 0
+      }
+      const bigKey = document.getElementById('big-key')
+      if (bigKey) bigKey.classList.remove('fading')
+    }
+
+    // ============== Game logic ==============
+    function handleKeyPress(rawKey) {
+      if (state.screen !== 'game') return;
+      // Normalize: handle letters, comma, period, semicolon, slash
+      let key = rawKey;
+      if (key.length !== 1) return;
+      key = key.toLowerCase();
+      if (key === ' ') return; // ignore space
+
+      const level = LEVELS[state.levelIndex];
+      state.levelTotal++;
+
+      if (key === state.currentKey) {
+        // Correct
+        state.levelProgress++;
+        state.levelCorrect++;
+        flashKey(key, 'correct');
+        playSuccess();
+        progress.totalPressed++;
+
+        // Cancel the per-key timer + hide-fade (they'll restart on next pickNextKey)
+        cancelKeyTimer();
+        cancelHideDelay();
+
+        // Milestone confetti at 10/20/30 presses within a level
+        if (state.levelProgress % 10 === 0 && !state.milestonesCelebrated.has(state.levelProgress)) {
+          state.milestonesCelebrated.add(state.levelProgress);
+          startConfetti(1800);
+        }
+
+        saveProgress(progress);
+
+        if (state.levelProgress >= level.goal) {
+          // Level complete
+          cancelKeyTimer();
+          cancelHideDelay();
+          if (state.levelIndex >= LEVELS.length - 1) {
+            // All done
+            showAllDone();
+          } else {
+            showLevelDone();
+          }
+        } else {
+          pickNextKey();
+          renderGameHud();
+          highlightTargetKey();
+        }
+      } else {
+        // Wrong — timer keeps running; do NOT cancel
+        flashKey(key, 'wrong');
+        playWrong();
+      }
+    }
+
+    function showLevelDone() {
+      const level = LEVELS[state.levelIndex];
+      const acc = state.levelTotal > 0 ? Math.round((state.levelCorrect / state.levelTotal) * 100) : 100;
+      document.getElementById('done-title').textContent = `${level.emoji} 过关！`;
+      document.getElementById('done-desc').textContent = `${level.name}完成得很棒！准备好下一关了吗？`;
+      document.getElementById('done-stat-presses').textContent = state.levelProgress;
+      document.getElementById('done-stat-accuracy').textContent = acc + '%';
+      // Unlock next level
+      if (state.levelIndex + 1 >= progress.unlockedLevel) {
+        progress.unlockedLevel = state.levelIndex + 2;
+        saveProgress(progress);
+      }
+      startConfetti(2500);
+      showScreen('done');
+    }
+
+    function showAllDone() {
+      document.getElementById('all-done-total').textContent = progress.totalPressed;
+      showScreen('all-done');
+    }
+
+    // ============== Menu stats ==============
+    function renderMenuStats() {
+      const unlocked = Math.min(progress.unlockedLevel, LEVELS.length);
+      document.getElementById('stat-unlocked').textContent = unlocked >= LEVELS.length ? '🏆 全部解锁' : `关卡 ${unlocked}`;
+      document.getElementById('stat-total').textContent = progress.totalPressed;
+      // Disable start button if all done? No, allow replay.
+    }
+
+    // ============== Intro screen ==============
+    function showIntro(idx) {
+      const level = LEVELS[idx];
+      document.getElementById('intro-emoji').textContent = level.emoji;
+      document.getElementById('intro-title').textContent = `关卡 ${level.id} · ${level.name}`;
+      document.getElementById('intro-desc').textContent = level.description;
+      const keysContainer = document.getElementById('intro-keys');
+      keysContainer.innerHTML = '';
+      level.keys.forEach((k) => {
+        const span = document.createElement('span');
+        span.className = 'intro-key';
+        span.textContent = k === ';' ? ';' : k === ',' ? ',' : k === '.' ? '.' : k === '/' ? '/' : k.toUpperCase();
+        keysContainer.appendChild(span);
+      });
+      state.showFingerHints = level.showFingerHints;
+      document.getElementById('toggle-finger').checked = state.showFingerHints;
+      showScreen('intro');
+    }
+
+    function startGameplay() {
+      const level = LEVELS[state.levelIndex];
+      startLevel(state.levelIndex);  // this also calls pickNextKey which starts the timer
+      // Set per-level visual config on the game container
+      const game = document.getElementById('game-screen');
+      game.dataset.keySize = String(level.keySize);
+      renderKeyboard(level.keys, level.keyboardMode);
+      renderGameHud();
+      highlightTargetKey();
+      showScreen('game');
+    }
+
+    // ============== Event wiring ==============
+    document.getElementById('btn-start').addEventListener('click', () => {
+      state.levelIndex = progress.unlockedLevel - 1;
+      if (state.levelIndex >= LEVELS.length) state.levelIndex = 0; // replay from start
+      showIntro(state.levelIndex);
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (confirm('确定要清空所有进度吗？')) {
+        Object.assign(progress, { ...defaultProgress, lastReset: Date.now() });
+        saveProgress(progress);
+        renderMenuStats();
+      }
+    });
+    document.getElementById('btn-back-menu').addEventListener('click', () => {
+      renderMenuStats();
+      showScreen('menu');
+    });
+    document.getElementById('btn-begin').addEventListener('click', () => {
+      startGameplay();
+    });
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      const next = state.levelIndex + 1;
+      if (next >= LEVELS.length) {
+        showAllDone();
+      } else {
+        showIntro(next);
+      }
+    });
+    document.getElementById('btn-done-back-menu').addEventListener('click', () => {
+      renderMenuStats();
+      showScreen('menu');
+    });
+    document.getElementById('btn-back').addEventListener('click', () => {
+      if (confirm('退出本关？进度会保留。')) {
+        cancelKeyTimer();
+        cancelHideDelay();
+        renderMenuStats();
+        showScreen('menu');
+      }
+    });
+    document.getElementById('btn-settings').addEventListener('click', () => {
+      document.getElementById('settings-pop').classList.toggle('hidden');
+    });
+    document.getElementById('toggle-finger').addEventListener('change', (e) => {
+      state.showFingerHints = e.target.checked;
+      if (state.screen === 'game') renderGameHud();
+    });
+    document.getElementById('toggle-sound').addEventListener('change', (e) => {
+      state.soundOn = e.target.checked;
+    });
+
+    // Keyboard input
+    window.addEventListener('keydown', (e) => {
+      // Ignore modifier-only and special keys
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.length !== 1) return;
+      // Ignore if focused on an input (the settings checkbox etc.)
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      e.preventDefault();
+      handleKeyPress(e.key);
+    });
+
+    // Click on on-screen keyboard also counts
+    document.getElementById('keyboard').addEventListener('click', (e) => {
+      const el = e.target.closest('.kb-key');
+      if (!el || el.classList.contains('disabled')) return;
+      handleKeyPress(el.dataset.key);
+    });
+
+    // Close settings popover when clicking outside
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('settings-pop');
+      if (pop.classList.contains('hidden')) return;
+      if (e.target.closest('#settings-pop') || e.target.closest('#btn-settings')) return;
+      pop.classList.add('hidden');
+    });
+
+    // Resize confetti canvas on window resize
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // ============== Init ==============
+    renderMenuStats();
+    showScreen('menu');
+  })();
+  </script>
+</body>
+</html>
