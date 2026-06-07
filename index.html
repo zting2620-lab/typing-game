@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>打字游戏 · Typing Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #fff;
+      color: rgba(0, 0, 0, 0.85);
+      font-family: 'Itim', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                   'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+                   Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .title {
+      text-align: center;
+      margin: 0 0 32px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    .title p {
+      margin: 4px 0 0;
+      font-size: 16px;
+      color: rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.05em;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 24px;
+      margin: 12px 0;
+      border: 1px solid rgb(222, 222, 222);
+      border-radius: 8px;
+      background: #fff;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.15s ease, transform 0.15s ease,
+                  border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      background: rgba(38, 145, 252, 0.08);
+      border-color: rgba(38, 145, 252, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .card:focus-visible {
+      outline: 2px solid rgb(38, 145, 252);
+      outline-offset: 2px;
+    }
+
+    .card .emoji {
+      font-size: 48px;
+      line-height: 1;
+      flex-shrink: 0;
+      font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji',
+                   sans-serif;
+    }
+
+    .card .text h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 400;
+    }
+
+    .card .text p {
+      margin: 0;
+      font-size: 14px;
+      color: rgba(0, 0, 0, 0.55);
+    }
+
+    @media (max-width: 480px) {
+      .title h1 { font-size: 30px; }
+      .card { padding: 16px; gap: 16px; }
+      .card .emoji { font-size: 36px; }
+      .card .text h2 { font-size: 20px; }
+      .card .text p { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="container">
+
+      <!-- 3 个模式都先指向同一个游戏；具体难度在游戏内右下角 ⚙ 设置里调
+           （Language / Casing / Ignore Casing）。
+           未来要做差异化模式（限时、关卡、排行）再分别建 entry。 -->
+      <header class="title">
+        <h1>打字游戏</h1>
+        <p>Typing Games</p>
+      </header>
+
+      <a class="card" href="./kdtype/dist/index.html" target="_blank" data-mode="beginner" aria-label="进入萌芽训练营">
+        <span class="emoji" aria-hidden="true">🌱</span>
+        <div class="text">
+          <h2>萌芽训练营</h2>
+          <p>3 字母单词 · 英文或拼音 · 轻松起步</p>
+        </div>
+      </a>
+
+      <a class="card" href="./kdtype/dist/index.html" target="_blank" data-mode="challenge" aria-label="进入丛林挑战">
+        <span class="emoji" aria-hidden="true">⚡</span>
+        <div class="text">
+          <h2>丛林挑战</h2>
+          <p>4-5 字母 · 进阶难度 · 闯关模式</p>
+        </div>
+      </a>
+
+      <a class="card" href="./kdtype/dist/index.html" target="_blank" data-mode="speed" aria-label="进入极速一分钟">
+        <span class="emoji" aria-hidden="true">🚀</span>
+        <div class="text">
+          <h2>极速一分钟</h2>
+          <p>60 秒限时 · 测速排行</p>
+        </div>
+      </a>
+
+    </div>
+  </main>
+</body>
+</html>
